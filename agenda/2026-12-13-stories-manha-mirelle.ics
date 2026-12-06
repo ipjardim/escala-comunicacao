@@ -4,11 +4,11 @@ PRODID:-//Comunicacao IP Jardim//Escalas//PT
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
-UID:2026-12-06-criativo-mirelle@escalas.ipjardim
-DTSTAMP:20261124T220705Z
-DTSTART:20261206T123000Z
-DTEND:20261206T233000Z
-SUMMARY:Conteúdo criativo para as redes
+UID:2026-12-13-stories_manha-mirelle@escalas.ipjardim
+DTSTAMP:20261206T000855Z
+DTSTART:20261213T123000Z
+DTEND:20261213T150000Z
+SUMMARY:Cobertura de Stories - EBD
 DESCRIPTION:Escala do Departamento de Comunicação - Mirelle. Não pode servir? Combine uma troca com alguém da sua frente.
 LOCATION:Igreja Presbiteriana do Jardim - Av. Dom. Assis Chateaubriand\, 1322 - Liberdade\, Campina Grande - PB\, 58414-060
 BEGIN:VALARM
