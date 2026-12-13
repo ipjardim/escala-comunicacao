@@ -214,13 +214,60 @@
     $('sheet-nome').textContent = nomeCompleto(t.nome);
     $('sheet-ics').href = 'agenda/' + t.arquivo;
     $('sheet-google').href = t.google;
-    $('fundo-sheet').hidden = false; $('sheet').hidden = false;
+    mostrar($('sheet'));
+  }
+  // painéis (agenda e frentes): só um aberto por vez; fecha no botão, tocando fora, Esc ou arrastando para baixo
+  var timerFechar = null;
+  function mostrar(sh) {
+    clearTimeout(timerFechar);
+    ['sheet', 'sheet-frentes'].forEach(function (id) { var s = $(id); if (s !== sh) s.hidden = true; s.style.transform = ''; s.classList.remove('arrastando'); });
+    $('fundo-sheet').style.opacity = '';
+    $('fundo-sheet').hidden = false; sh.hidden = false;
+    void sh.offsetHeight;
     requestAnimationFrame(function () { document.body.classList.add('sheet-aberta'); });
   }
   function fechar() {
     document.body.classList.remove('sheet-aberta');
-    setTimeout(function () { $('fundo-sheet').hidden = true; $('sheet').hidden = true; $('sheet-frentes').hidden = true; }, 250);
+    $('fundo-sheet').style.opacity = '';
+    clearTimeout(timerFechar);
+    timerFechar = setTimeout(function () {
+      $('fundo-sheet').hidden = true;
+      ['sheet', 'sheet-frentes'].forEach(function (id) { var s = $(id); s.hidden = true; s.style.transform = ''; });
+    }, 300);
   }
+  function ligarArrasto(sh) {
+    var y0 = 0, t0 = 0, dy = 0, ativo = false, decidido = false;
+    sh.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      var lista = e.target.closest('.frentes-lista');
+      // dentro da lista só arrasta o painel se ela já estiver no topo
+      if (lista && lista.scrollTop > 0) return;
+      y0 = e.touches[0].clientY; t0 = Date.now(); dy = 0; ativo = true;
+      decidido = !lista; // fora da lista, qualquer puxada para baixo move o painel
+    }, { passive: true });
+    sh.addEventListener('touchmove', function (e) {
+      if (!ativo) return;
+      var d = e.touches[0].clientY - y0;
+      if (!decidido) { if (Math.abs(d) < 6) return; if (d < 0) { ativo = false; return; } decidido = true; }
+      dy = Math.max(0, d);
+      if (e.cancelable) e.preventDefault();
+      sh.classList.add('arrastando'); $('fundo-sheet').classList.add('arrastando');
+      sh.style.transform = 'translateY(' + dy + 'px)';
+      $('fundo-sheet').style.opacity = String(Math.max(0, 1 - dy / sh.offsetHeight));
+    }, { passive: false });
+    function soltar() {
+      if (!ativo) return; ativo = false;
+      sh.classList.remove('arrastando'); $('fundo-sheet').classList.remove('arrastando');
+      var rapido = dy > 30 && dy / Math.max(1, Date.now() - t0) > 0.5;
+      if (dy > sh.offsetHeight * 0.25 || rapido) { sh.style.transform = 'translateY(100%)'; fechar(); }
+      else { sh.style.transform = ''; $('fundo-sheet').style.opacity = ''; }
+      dy = 0;
+    }
+    sh.addEventListener('touchend', soltar);
+    sh.addEventListener('touchcancel', soltar);
+  }
+  ligarArrasto($('sheet'));
+  ligarArrasto($('sheet-frentes'));
 
   // relação de frentes (card de troca): suas frentes primeiro, você destacado
   function abrirFrentes() {
@@ -239,8 +286,7 @@
             (m.fn ? ' <i>· ' + esc(m.fn) + '</i>' : '') + '</span></span>';
         }).join('') + '</div></section>';
     }).join('');
-    $('fundo-sheet').hidden = false; $('sheet-frentes').hidden = false; $('frentes-lista').scrollTop = 0;
-    requestAnimationFrame(function () { document.body.classList.add('sheet-aberta'); });
+    mostrar($('sheet-frentes')); $('frentes-lista').scrollTop = 0;
   }
   $('abrir-frentes').addEventListener('click', abrirFrentes);
   $('abrir-frentes').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirFrentes(); } });
